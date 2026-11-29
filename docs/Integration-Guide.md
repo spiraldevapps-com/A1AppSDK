@@ -143,7 +143,7 @@ One initialiser, every parameter defaulted. Listed in initialiser order.
 | `entitlementProductIDs` | `[String]` | `[]` | StoreKit ids that count as entitlement |
 | `initialEntitlement` | `Bool?` | `nil` | Pro flag to seed on first launch after adoption |
 | `versionConfigKey` | `String` | `"version_config"` | Remote Config key holding `VersionConfig` |
-| `appStoreURL` | `String?` | `nil` | Opened by the update prompt |
+| `appStoreURL` | `String?` | `nil` | Opened by the update prompt when `version_config` has no `appStoreURL` |
 | `eventNameOverrides` | `[String: String]` | `[:]` | Rename SDK events, `[sdkName: yourName]` |
 | `eventParameterProvider` | `(() -> [String: Any])?` | `nil` | Parameters merged into every SDK event |
 | `paywallLoadTimeout` | `TimeInterval` | `10` | Seconds before a paywall presentation gives up |
@@ -947,12 +947,56 @@ Accessor `A1SDK.shared.module(AppUpdateAdapter.self)`. Exclude the module if you
 public func apply(_ config: VersionConfig, appStoreURL: String? = nil)
 ```
 
-Supplies a freshly fetched payload. Passing `nil` for the URL keeps `A1Configuration.appStoreURL`. `VersionConfig` has `minVersion` and `stableVersion`, both compared numerically against `CFBundleShortVersionString`.
+Supplies a freshly fetched payload. "Update Now" opens the payload's `appStoreURL` when it holds a valid URL, otherwise the `appStoreURL` passed here, otherwise `A1Configuration.appStoreURL`. `VersionConfig` has `minVersion` and `stableVersion`, both compared numerically against `CFBundleShortVersionString`, plus (3.0.6) the optional fields below.
+
+The app fetches Firebase Remote Config itself (expiration 0, every launch) and calls `apply` after every fetch, and with the last activated values when a fetch fails, so going offline cannot skip a forced update. The SDK never fetches for this feature. `apply` checks the force prompt at once: it shows when the payload blocks the installed version, on any screen, and is removed when a later payload no longer does. The optional prompt still waits for `checkForUpdate()`.
 
 ```swift
 if let version: VersionConfig = remote?.decode(forKey: A1SDK.shared.configuration.versionConfigKey) {
     A1SDK.shared.module(AppUpdateAdapter.self)?.apply(version)
 }
+```
+
+| Field | Type | Default |
+|---|---|---|
+| `minVersion` | String | `""` = no force prompt |
+| `stableVersion` | String | `""` = no optional prompt |
+| `forceEnabled` | Bool | `true`; `false` never forces |
+| `forceTitle`, `forceMessage`, `optionalTitle`, `optionalMessage` | String or `{"en": "...", "es": "..."}` | the localized keys listed at the end of this section |
+| `appStoreURL` | String (`https` URL) | the app's URL; invalid values are ignored |
+
+Language pick: the app's preferred localization, then its base language (`pt-BR` → `pt`), then `en`, then any value.
+
+```json
+{
+  "minVersion": "1.0.47",
+  "stableVersion": "1.0.47",
+  "forceEnabled": true,
+  "forceTitle":   { "en": "Update required" },
+  "forceMessage": { "en": "This version has a problem that is fixed in the latest update. Please update to continue." },
+  "appStoreURL":  "https://apps.apple.com/app/id1234567890"
+}
+```
+
+The force alert sits in its own window above everything the app presents. "Update Now" opens the App Store and the alert comes straight back, so the user cannot use the app until the installed version reaches `minVersion`. A cached blocking payload shows the alert at launch, before any fetch.
+
+#### `applyFlat(minimumVersion:forceMessage:forceEnabled:stableVersion:appStoreURL:)`
+
+```swift
+public func applyFlat(minimumVersion: String, forceMessage: String?, forceEnabled: Bool?,
+                      stableVersion: String = "", appStoreURL: String? = nil)
+```
+
+For apps that keep three flat parameters instead of `version_config`. `forceMessage` may be plain text or a JSON language map; `nil` `forceEnabled` means `true`. `VersionConfig(minimumVersion:forceMessage:forceEnabled:stableVersion:)` builds the same value.
+
+```swift
+let rc = RemoteConfig.remoteConfig()
+let enabled = rc["force_update_enabled"]
+A1SDK.shared.module(AppUpdateAdapter.self)?.applyFlat(
+    minimumVersion: rc["ios_minimum_version"].stringValue,
+    forceMessage: rc["force_update_message"].stringValue,
+    // An unset parameter reads as `false`; pass nil so it means "enabled".
+    forceEnabled: enabled.source == .static ? nil : enabled.boolValue)
 ```
 
 #### `checkForUpdate(canShowOptional:)`
@@ -961,7 +1005,7 @@ if let version: VersionConfig = remote?.decode(forKey: A1SDK.shared.configuratio
 public func checkForUpdate(canShowOptional: Bool = true)
 ```
 
-Shows whichever prompt is due. A non-empty `minVersion` above the running version forces; a higher `stableVersion` offers. Hops to the main thread itself and does nothing until a payload exists. The force prompt returns on every foreground until the user updates.
+Shows whichever prompt is due. A non-empty `minVersion` above the running version forces (unless `forceEnabled` is false); a higher `stableVersion` offers. Hops to the main thread itself and does nothing until a payload exists. Since 3.0.6 `apply` already shows the force prompt, so this call matters for the optional one.
 
 ```swift
 A1SDK.shared.module(AppUpdateAdapter.self)?.checkForUpdate()
