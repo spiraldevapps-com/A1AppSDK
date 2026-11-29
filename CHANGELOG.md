@@ -73,9 +73,18 @@ as `""` (no prompt) instead of failing.
 
 ### Events
 
-No new events. `event_force_update_home_pop_up_shown` is logged once each time the prompt
-appears to the user, not for the re-present after "Update Now";
-`event_force_update_home_update_now_clicked` is logged per tap.
+| Event | When |
+|---|---|
+| `event_force_update_pop_up_loaded` | A payload blocks the installed version and the force prompt starts showing |
+| `event_force_update_pop_up_shown` | Force prompt on screen: once per appearance, not for the re-present after "Update Now" |
+| `event_force_update_now_clicked` | Each "Update Now" tap on the force prompt |
+| `event_optional_update_pop_up_loaded` | `stableVersion` is above the installed version and no force update is due |
+| `event_optional_update_pop_up_shown` | Optional prompt on screen, at most once per session |
+| `event_optional_update_now_clicked` | "Update Now" on the optional prompt |
+| `event_optional_update_later_clicked` | "Maybe Later" on the optional prompt |
+
+All names fit Firebase Analytics' 40-character limit. The `AppUpdateKey` cases were renamed to
+match (the 3.0.5 `..._home_...` names are gone).
 
 ### Manual checks (need a running app with a scene)
 

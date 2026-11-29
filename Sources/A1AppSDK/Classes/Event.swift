@@ -60,13 +60,14 @@ public enum AdsKey: String {
 
 public enum AppUpdateKey: String {
     // MARK: - App Update
-    case event_force_update_home_pop_up_loaded
-    case event_force_update_home_pop_up_shown
-    case event_force_update_home_update_now_clicked
-    case event_optional_update_home_pop_up_loaded
-    case event_optional_update_home_pop_up_shown
-    case event_optional_update_home_update_now_clicked
-    case event_optional_update_home_may_be_later_clicked
+    // Firebase Analytics drops event names over 40 characters, so every name stays under 40.
+    case event_force_update_pop_up_loaded
+    case event_force_update_pop_up_shown
+    case event_force_update_now_clicked
+    case event_optional_update_pop_up_loaded
+    case event_optional_update_pop_up_shown
+    case event_optional_update_now_clicked
+    case event_optional_update_later_clicked
 }
 
 public enum AppErrorKey: String {

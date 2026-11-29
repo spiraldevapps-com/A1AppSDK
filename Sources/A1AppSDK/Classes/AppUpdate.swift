@@ -93,10 +93,10 @@ public class AppUpdate {
                 return
             }
             sdkDebugPrint("force version is newer than app version")
-            EventManager.shared.logEvent(title: AppUpdateKey.event_force_update_home_pop_up_loaded.rawValue)
+            EventManager.shared.logEvent(title: AppUpdateKey.event_force_update_pop_up_loaded.rawValue)
             guard self.makeForceWindow() else { return }   // no scene yet; next foreground retries
             if self.presentForceAlert() {
-                EventManager.shared.logEvent(title: AppUpdateKey.event_force_update_home_pop_up_shown.rawValue)
+                EventManager.shared.logEvent(title: AppUpdateKey.event_force_update_pop_up_shown.rawValue)
             }
         }
         return true
@@ -161,7 +161,7 @@ public class AppUpdate {
         let message = config?.forceMessage?.resolved() ?? Localization.forceMessage
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: Localization.updateNow, style: .default) { [weak self] _ in
-            EventManager.shared.logEvent(title: AppUpdateKey.event_force_update_home_update_now_clicked.rawValue)
+            EventManager.shared.logEvent(title: AppUpdateKey.event_force_update_now_clicked.rawValue)
             if let urlString = self?.appStoreURL, !urlString.isEmpty {
                 Utility.openAppStore(urlString: urlString)
             }
@@ -209,14 +209,14 @@ public class AppUpdate {
             return false
         }
         sdkDebugPrint("optional version is newer than app version")
-        EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_home_pop_up_loaded.rawValue)
+        EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_pop_up_loaded.rawValue)
         let handler: (UIAlertAction) -> () = { [weak self] (alert) in
             self?.isOptionalUpdateShown = true
-            EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_home_may_be_later_clicked.rawValue)
+            EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_later_clicked.rawValue)
         }
         let handler1: (UIAlertAction) -> () = { [weak self] (alert) in
             self?.isOptionalUpdateShown = true
-            EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_home_update_now_clicked.rawValue)
+            EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_now_clicked.rawValue)
             if let urlString = self?.appStoreURL {
                 Utility.openAppStore(urlString: urlString)
             }
@@ -227,7 +227,7 @@ public class AppUpdate {
             let message = config.optionalMessage?.resolved() ?? Localization.optionalMessage
             self.optionalAlert = Utility.showAlert(title: title, message: message, defaultTitle: Localization.maybeLater, defaultHandler: handler, isCancel: true, cancelTitle: Localization.updateNow, cancelHandler: handler1)
             if self.optionalAlert != nil {
-                EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_home_pop_up_shown.rawValue)
+                EventManager.shared.logEvent(title: AppUpdateKey.event_optional_update_pop_up_shown.rawValue)
             }
         }
         return true
