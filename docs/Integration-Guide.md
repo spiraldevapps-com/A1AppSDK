@@ -143,7 +143,7 @@ One initialiser, every parameter defaulted. Listed in initialiser order.
 | `entitlementProductIDs` | `[String]` | `[]` | StoreKit ids that count as entitlement |
 | `initialEntitlement` | `Bool?` | `nil` | Pro flag to seed on first launch after adoption |
 | `versionConfigKey` | `String` | `"version_config"` | Remote Config key holding `VersionConfig` |
-| `appStoreURL` | `String?` | `nil` | Opened by the update prompt |
+| `appStoreURL` | `String?` | `nil` | Opened by the update prompt when `version_config` has no `appStoreURL` |
 | `eventNameOverrides` | `[String: String]` | `[:]` | Rename SDK events, `[sdkName: yourName]` |
 | `eventParameterProvider` | `(() -> [String: Any])?` | `nil` | Parameters merged into every SDK event |
 | `paywallLoadTimeout` | `TimeInterval` | `10` | Seconds before a paywall presentation gives up |
@@ -947,7 +947,7 @@ Accessor `A1SDK.shared.module(AppUpdateAdapter.self)`. Exclude the module if you
 public func apply(_ config: VersionConfig, appStoreURL: String? = nil)
 ```
 
-Supplies a freshly fetched payload. Passing `nil` for the URL keeps `A1Configuration.appStoreURL`. `VersionConfig` has `minVersion` and `stableVersion`, both compared numerically against `CFBundleShortVersionString`, plus (3.0.6) the optional fields below.
+Supplies a freshly fetched payload. "Update Now" opens the payload's `appStoreURL` when it holds a valid URL, otherwise the `appStoreURL` passed here, otherwise `A1Configuration.appStoreURL`. `VersionConfig` has `minVersion` and `stableVersion`, both compared numerically against `CFBundleShortVersionString`, plus (3.0.6) the optional fields below.
 
 The app fetches Firebase Remote Config itself (expiration 0, every launch) and calls `apply` after every fetch, and with the last activated values when a fetch fails, so going offline cannot skip a forced update. The SDK never fetches for this feature. `apply` checks the force prompt at once: it shows when the payload blocks the installed version, on any screen, and is removed when a later payload no longer does. The optional prompt still waits for `checkForUpdate()`.
 
@@ -963,6 +963,7 @@ if let version: VersionConfig = remote?.decode(forKey: A1SDK.shared.configuratio
 | `stableVersion` | String | `""` = no optional prompt |
 | `forceEnabled` | Bool | `true`; `false` never forces |
 | `forceTitle`, `forceMessage`, `optionalTitle`, `optionalMessage` | String or `{"en": "...", "es": "..."}` | the localized keys listed at the end of this section |
+| `appStoreURL` | String (`https` URL) | the app's URL; invalid values are ignored |
 
 Language pick: the app's preferred localization, then its base language (`pt-BR` → `pt`), then `en`, then any value.
 
@@ -972,7 +973,8 @@ Language pick: the app's preferred localization, then its base language (`pt-BR`
   "stableVersion": "1.0.47",
   "forceEnabled": true,
   "forceTitle":   { "en": "Update required" },
-  "forceMessage": { "en": "This version has a problem that is fixed in the latest update. Please update to continue." }
+  "forceMessage": { "en": "This version has a problem that is fixed in the latest update. Please update to continue." },
+  "appStoreURL":  "https://apps.apple.com/app/id1234567890"
 }
 ```
 

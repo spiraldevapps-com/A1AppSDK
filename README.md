@@ -55,8 +55,9 @@ if let version: VersionConfig = A1SDK.shared.module(RemoteConfigAdapter.self)?
   "stableVersion": "1.0.47",
   "forceEnabled": true,
   "forceTitle":   { "en": "Update required" },
-  "forceMessage": { "en": "This version has a problem that is fixed in the latest update. Please update to continue." }
+  "forceMessage": { "en": "This version has a problem that is fixed in the latest update. Please update to continue." },
+  "appStoreURL":  "https://apps.apple.com/app/id1234567890"
 }
 ```
 
-`forceEnabled` (default `true`) is the kill switch. Titles and messages take a string or a per-language map. Apps with three flat parameters call `applyFlat(minimumVersion:forceMessage:forceEnabled:)`. Details in `CHANGELOG.md` and section 12 of the Integration Guide.
+`forceEnabled` (default `true`) is the kill switch. `appStoreURL`, when present, is where "Update Now" goes; otherwise the app's `A1Configuration.appStoreURL` is used. Titles and messages take a string or a per-language map. Apps with three flat parameters call `applyFlat(minimumVersion:forceMessage:forceEnabled:)`. Details in `CHANGELOG.md` and section 12 of the Integration Guide.

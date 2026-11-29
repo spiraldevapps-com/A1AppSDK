@@ -18,6 +18,11 @@ activated values when a fetch fails — decodes `version_config` and calls
 | `forceEnabled` | Bool | `true`. `false` never shows the force prompt; the optional prompt still follows `stableVersion`. |
 | `forceTitle`, `forceMessage` | String or `{"<lang>": String}` | SDK copy (`FORCE_TITLE`, `FORCE_MESSAGE`) |
 | `optionalTitle`, `optionalMessage` | String or `{"<lang>": String}` | SDK copy (`OPTIONAL_TITLE`, `OPTIONAL_MESSAGE`) |
+| `appStoreURL` | String (`https` URL) | the app's URL: `apply(_:appStoreURL:)`, else `A1Configuration.appStoreURL` |
+
+"Update Now" opens the Remote Config `appStoreURL` when the payload has a valid one, so the
+URL can be managed in Firebase with no app change. An invalid value is ignored, and the app's
+own URL is used instead.
 
 Language pick: `Bundle.main.preferredLocalizations.first`, then its base language
 (`pt-BR` → `pt`), then `en`, then any value. A malformed field falls back to its default
@@ -30,7 +35,8 @@ as `""` (no prompt) instead of failing.
   "stableVersion": "1.0.47",
   "forceEnabled": true,
   "forceTitle":   { "en": "Update required" },
-  "forceMessage": { "en": "This version has a problem that is fixed in the latest update. Please update to continue." }
+  "forceMessage": { "en": "This version has a problem that is fixed in the latest update. Please update to continue." },
+  "appStoreURL":  "https://apps.apple.com/app/id1234567890"
 }
 ```
 
@@ -54,8 +60,9 @@ as `""` (no prompt) instead of failing.
 ### New API
 
 - `VersionConfig.forceEnabled`, `.forceTitle`, `.forceMessage`, `.optionalTitle`, `.optionalMessage`
-- `VersionConfig.init(minVersion:stableVersion:forceEnabled:forceTitle:forceMessage:optionalTitle:optionalMessage:)`
-- `VersionConfig.init(minimumVersion:forceMessage:forceEnabled:stableVersion:)` and
+- `VersionConfig.appStoreURL`
+- `VersionConfig.init(forceEnabled:minVersion:stableVersion:forceTitle:forceMessage:optionalTitle:optionalMessage:appStoreURL:)`
+- `VersionConfig.init(minimumVersion:forceMessage:forceEnabled:stableVersion:appStoreURL:)` and
   `AppUpdateAdapter.applyFlat(minimumVersion:forceMessage:forceEnabled:stableVersion:appStoreURL:)`
   for apps with three flat parameters (`ios_minimum_version`, `force_update_message` as text or a
   JSON language map, `force_update_enabled`).

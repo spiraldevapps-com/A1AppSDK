@@ -25,6 +25,9 @@ public final class AppUpdateAdapter: A1Module, A1LifecycleObserving {
     private var didReportMissingStoreURL = false
     private var analytics: AnalyticsProvider?
     private var sceneActivationObserver: NSObjectProtocol?
+    /// The app's own URL (`A1Configuration.appStoreURL`, or the last one passed to `apply`):
+    /// the fallback whenever the Remote Config payload carries no valid `appStoreURL`.
+    private var hostStoreURL: String?
 
     public init() {}
 
@@ -32,6 +35,9 @@ public final class AppUpdateAdapter: A1Module, A1LifecycleObserving {
 
     public func configure(context: A1ModuleContext) {
         analytics = context.analytics
+        lock.lock()
+        hostStoreURL = context.configuration.appStoreURL
+        lock.unlock()
         AppUpdate.shared.appStoreURL = context.configuration.appStoreURL
 
         // Best effort seed from the last activated payload, so a force prompt can block on
@@ -39,6 +45,7 @@ public final class AppUpdateAdapter: A1Module, A1LifecycleObserving {
         if let cached = A1SDK.shared.module(RemoteConfigAdapter.self)?
             .decode(VersionConfig.self, forKey: context.configuration.versionConfigKey) {
             AppUpdate.shared.versionConfig = cached
+            AppUpdate.shared.appStoreURL = storeURL(for: cached, passed: nil)
         }
 
         // A scene becoming active covers the launch block (the window scene may not exist
@@ -65,8 +72,10 @@ public final class AppUpdateAdapter: A1Module, A1LifecycleObserving {
 
     // MARK: - Prompts
 
-    /// Apply a freshly fetched payload. Passing `nil` for the URL keeps the one from
-    /// `A1Configuration.appStoreURL`.
+    /// Apply a freshly fetched payload.
+    ///
+    /// "Update Now" opens the payload's `appStoreURL` when it has a valid one; otherwise
+    /// `appStoreURL` passed here, otherwise `A1Configuration.appStoreURL`.
     ///
     /// Call it after every Firebase Remote Config fetch the app makes, and with the last
     /// activated values when a fetch fails. The force prompt is checked right away — shown
@@ -74,7 +83,7 @@ public final class AppUpdateAdapter: A1Module, A1LifecycleObserving {
     /// the gate also covers splash, onboarding and paywall screens. The optional prompt
     /// still waits for `checkForUpdate()`.
     public func apply(_ config: VersionConfig, appStoreURL: String? = nil) {
-        AppUpdate.shared.configureAppUpdate(url: appStoreURL ?? AppUpdate.shared.appStoreURL ?? "",
+        AppUpdate.shared.configureAppUpdate(url: storeURL(for: config, passed: appStoreURL) ?? "",
                                             config: config)
         checkForceUpdate()
     }
@@ -90,6 +99,15 @@ public final class AppUpdateAdapter: A1Module, A1LifecycleObserving {
         apply(VersionConfig(minimumVersion: minimumVersion, forceMessage: forceMessage,
                             forceEnabled: forceEnabled, stableVersion: stableVersion),
               appStoreURL: appStoreURL)
+    }
+
+    /// Remote Config first, then the app's URL. A URL passed to `apply` replaces the app's
+    /// fallback for later payloads too, as it did before 3.0.6.
+    private func storeURL(for config: VersionConfig, passed: String?) -> String? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let passed, !passed.isEmpty { hostStoreURL = passed }
+        return config.appStoreURL ?? hostStoreURL
     }
 
     /// Show or remove the force prompt to match the current payload. Never shows the optional
