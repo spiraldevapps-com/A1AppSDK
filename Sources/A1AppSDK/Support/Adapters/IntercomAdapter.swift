@@ -114,13 +114,18 @@ public final class IntercomAdapter: A1Module, SupportProvider, A1LifecycleObserv
     public func didRegisterForRemoteNotifications(deviceToken: Data) {
         guard isConfigured, deviceToken != lastDeviceToken else { return }
         lastDeviceToken = deviceToken
-        Intercom.setDeviceToken(deviceToken) { [weak self] error in
-            guard let self, let error else { return }
-            // Let the same token be retried on the next registration.
-            self.lastDeviceToken = nil
-            self.analytics?.reportError(.intercom_push_token_error,
-                                        message: error.localizedDescription,
-                                        parameters: nil)
+        Intercom.setDeviceToken(deviceToken) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success:
+                return
+            case .failure(let error):
+                // Let the same token be retried on the next registration.
+                self.lastDeviceToken = nil
+                self.analytics?.reportError(.intercom_push_token_error,
+                                            message: error.localizedDescription,
+                                            parameters: nil)
+            }
         }
     }
 }

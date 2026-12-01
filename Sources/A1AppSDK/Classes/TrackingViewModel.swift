@@ -81,12 +81,9 @@ public class TrackingViewModel {
     }
     
     func provideIdentifierForAdvertisingIfAvailable() -> UUID? {
-        if ASIdentifierManager.shared().isAdvertisingTrackingEnabled {
-            return ASIdentifierManager.shared().advertisingIdentifier
-        } else {
-          return nil
-        }
-      }
+        guard ATTrackingManager.trackingAuthorizationStatus == .authorized else { return nil }
+        return ASIdentifierManager.shared().advertisingIdentifier
+    }
 
     public func requestAppTrackingPermission(_ completion: @escaping (ATTrackingManager.AuthorizationStatus) -> Void) {
         ATTrackingManager.requestTrackingAuthorization(completionHandler: completion)

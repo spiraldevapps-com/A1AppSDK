@@ -36,8 +36,6 @@ public final class ClarityAdapter: A1Module {
 
         let config = ClarityConfig(
             projectId: projectID,
-            // Empty on a first launch; corrected by the identity observer below.
-            userId: context.identity.userID.isEmpty ? nil : context.identity.userID,
             logLevel: context.configuration.isLoggingEnabled ? .verbose : .none,
             applicationFramework: .native
         )
@@ -48,6 +46,12 @@ public final class ClarityAdapter: A1Module {
                                           message: "ClaritySDK.initialize returned false",
                                           parameters: ["projectId": projectID])
             return
+        }
+        
+        // Empty on a first launch; the identity observer below sets it when it arrives.
+        let userID = context.identity.userID
+        if !userID.isEmpty {
+            ClaritySDK.setCustomUserId(userID)
         }
 
         identityToken = context.identity.observe { [weak self] userID in
