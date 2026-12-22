@@ -47,7 +47,9 @@ public final class ClarityAdapter: A1Module {
                                           parameters: ["projectId": projectID])
             return
         }
-        
+
+        context.analytics.log(.clarity_configuration_successful)
+
         // Empty on a first launch; the identity observer below sets it when it arrives.
         let userID = context.identity.userID
         if !userID.isEmpty {

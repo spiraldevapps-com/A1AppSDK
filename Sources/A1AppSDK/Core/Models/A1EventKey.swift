@@ -67,6 +67,9 @@ public enum A1EventKey: String, CaseIterable {
     case event_app_asa_data
     case event_app_search_ads_attributed
     case search_ads_attribution_error
+
+    // MARK: Clarity
+    case clarity_configuration_successful
 }
 
 /// SDK health signals. Namespaced so they are visibly not app vocabulary.
