@@ -69,7 +69,8 @@ public struct A1Configuration {
     public var isTrackingEnabled: Bool
     /// Firebase Performance traces. Nil leaves the Info.plist setting alone.
     public var isPerformanceMonitoringEnabled: Bool?
-    /// Emit an analytics event on connectivity changes. Noisy — off by default.
+    /// Log `a1sdk_network_status_changed` (`connected`, `expensive`, `user_state`, `network_type`) at launch and on every
+    /// change of connectivity or network type. Noisy — off by default.
     public var isNetworkStatusLoggingEnabled: Bool
     /// StoreKit product ids that grant entitlement. Empty means any entitlement counts.
     public var entitlementProductIDs: [String]

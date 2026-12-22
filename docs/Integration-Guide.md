@@ -139,7 +139,7 @@ One initialiser, every parameter defaulted. Listed in initialiser order.
 | `isSearchAdsAttributionEnabled` | `Bool` | `false` | Apple Search Ads attribution |
 | `isTrackingEnabled` | `Bool` | `true` | Whether the ATT prompt may be shown |
 | `isPerformanceMonitoringEnabled` | `Bool?` | `nil` | Firebase Performance. `nil` keeps the Info.plist setting |
-| `isNetworkStatusLoggingEnabled` | `Bool` | `false` | Log an event on connectivity change |
+| `isNetworkStatusLoggingEnabled` | `Bool` | `false` | Log `a1sdk_network_status_changed` at launch and on every network change |
 | `entitlementProductIDs` | `[String]` | `[]` | StoreKit ids that count as entitlement |
 | `initialEntitlement` | `Bool?` | `nil` | Pro flag to seed on first launch after adoption |
 | `versionConfigKey` | `String` | `"version_config"` | Remote Config key holding `VersionConfig` |
@@ -1170,6 +1170,23 @@ public var isConstrained: Bool   // Low Data Mode
 ```
 
 Cached reads, not probes. `isConnected` starts `true` until the first path update, so a launch-time request is not suppressed by a false negative.
+
+#### `networkType`
+
+```swift
+public var networkType: A1NetworkType   // .offline, .wifi, .cellular, .ethernet (Ethernet or VPN), .unknown
+```
+
+Cached, like the reads above; `.unknown` until the first path update. `description` gives `Offline`, `WiFi`, `Cellular`, `Ethernet/VPN` or `Unknown`.
+
+With `isNetworkStatusLoggingEnabled`, the module logs `a1sdk_network_status_changed` once at launch and again whenever the type changes, Wi-Fi to cellular included:
+
+| Parameter | Values |
+|---|---|
+| `connected` | `yes`, `no` |
+| `expensive` | `yes`, `no` (cellular or hotspot) |
+| `user_state` | `Online`, `Offline` |
+| `network_type` | `networkType.description` |
 
 ```swift
 guard A1SDK.shared.module(ReachabilityAdapter.self)?.isConnected != false else {

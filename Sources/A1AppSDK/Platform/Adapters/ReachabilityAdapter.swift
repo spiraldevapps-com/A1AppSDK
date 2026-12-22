@@ -10,6 +10,36 @@
 import Foundation
 import Network
 
+/// The interface the current connection uses, or `offline`.
+///
+/// `description` is the exact value sent as the `network_type` parameter of
+/// `a1sdk_network_status_changed`. The strings come from the apps' own reachability
+/// helper, so do not reword them.
+public enum A1NetworkType: String, CustomStringConvertible, Sendable {
+    /// No usable path.
+    case offline
+    /// Online over Wi-Fi.
+    case wifi
+    /// Online over cellular.
+    case cellular
+    /// Online over wired Ethernet, or an interface the system reports as `other` (VPN).
+    case ethernet
+    /// Online, but over an interface none of the above covers.
+    case unknown
+
+    public var description: String {
+        switch self {
+        case .offline:  return "Offline"
+        case .wifi:     return "WiFi"
+        case .cellular: return "Cellular"
+        case .ethernet: return "Ethernet/VPN"
+        case .unknown:  return "Unknown"
+        }
+    }
+
+    public var isOnline: Bool { self != .offline }
+}
+
 public final class ReachabilityAdapter: A1Module {
 
     public var phase: A1BootPhase { .foundation }
@@ -27,6 +57,10 @@ public final class ReachabilityAdapter: A1Module {
     private var connected = true
     private var expensive = false
     private var constrained = false
+    private var networkTypeValue: A1NetworkType = .unknown
+    /// Last type sent in `a1sdk_network_status_changed`. Nil until the first path update,
+    /// so each launch logs the type it starts on, as the apps' own helper did.
+    private var lastLoggedType: A1NetworkType?
 
     private var observers: [UUID: (Bool) -> Void] = [:]
     private var isMonitoring = false
@@ -65,6 +99,9 @@ public final class ReachabilityAdapter: A1Module {
     /// Low Data Mode is on for the current interface.
     public var isConstrained: Bool { lock.lock(); defer { lock.unlock() }; return constrained }
 
+    /// The interface of the current connection, or `.offline`. `.unknown` until the first path update.
+    public var networkType: A1NetworkType { lock.lock(); defer { lock.unlock() }; return networkTypeValue }
+
     // MARK: - Observation
 
     /// Observe connectivity. Fires immediately with the current value, then on every flip.
@@ -95,24 +132,43 @@ public final class ReachabilityAdapter: A1Module {
     private func apply(_ path: NWPath) {
         let isUp = path.status == .satisfied
         let isExpensive = path.isExpensive
+        let type = Self.networkType(of: path)
 
         lock.lock()
         expensive = isExpensive
         constrained = path.isConstrained
-        // Observers hear about connectivity only — interface churn on a live connection
-        // (Wi-Fi to cellular) fires this handler repeatedly and is not a state change.
-        guard isUp != connected else { lock.unlock(); return }
+        networkTypeValue = type
+        // The system calls this handler repeatedly with an unchanged path; log a real change only.
+        let shouldLog = isLoggingEnabled && type != lastLoggedType
+        if shouldLog { lastLoggedType = type }
+        // Observers hear about connectivity only: Wi-Fi to cellular on a live connection is
+        // not a connectivity change.
+        let connectivityChanged = isUp != connected
         connected = isUp
-        let handlers = Array(observers.values)
+        let handlers = connectivityChanged ? Array(observers.values) : []
         lock.unlock()
 
-        if isLoggingEnabled {
-            analytics?.log(A1Event(.network_status_changed,
-                                   parameters: ["connected": isUp ? "yes" : "no",
-                                                "expensive": isExpensive ? "yes" : "no"]))
+        if shouldLog {
+            analytics?.log(A1Event(
+                .network_status_changed,
+                parameters: [
+                    "connected": isUp ? "yes" : "no",
+                    "expensive": isExpensive ? "yes" : "no",
+                    "user_state": type.isOnline ? "Online" : "Offline",
+                    "network_type": type.description
+                ]
+            ))
         }
 
         deliver(handlers, value: isUp)
+    }
+
+    private static func networkType(of path: NWPath) -> A1NetworkType {
+        guard path.status == .satisfied else { return .offline }
+        if path.usesInterfaceType(.wifi) { return .wifi }
+        if path.usesInterfaceType(.cellular) { return .cellular }
+        if path.usesInterfaceType(.wiredEthernet) || path.usesInterfaceType(.other) { return .ethernet }
+        return .unknown
     }
 
     private func deliver(_ handlers: [(Bool) -> Void], value: Bool) {
