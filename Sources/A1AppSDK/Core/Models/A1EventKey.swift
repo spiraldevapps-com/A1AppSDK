@@ -85,7 +85,7 @@ public enum A1DiagnosticKey: String, CaseIterable {
     case app_update_configuration_error   = "a1sdk_app_update_configuration_error"
     case intercom_push_token_error        = "a1sdk_intercom_push_token_error"
     case adapty_not_activated             = "a1sdk_adapty_not_activated"
-    case adapty_integration_identifier_error = "a1sdk_adapty_integration_identifier_error"
+    case adapty_integration_identifier_error = "a1sdk_adapty_integration_identifier_err"
     case att_prompt_shown                 = "a1sdk_att_prompt_shown"
     case att_prompt_result                = "a1sdk_att_prompt_result"
     case rating_prompt_requested          = "a1sdk_rating_prompt_requested"
