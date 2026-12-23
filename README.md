@@ -2,7 +2,7 @@
 
 A Swift package that owns the third-party frameworks the A1 apps share: Firebase, Meta, AppMetrica, Clarity, Adapty, AdMob and UMP consent, Intercom, StoreKit 2, Apple Search Ads attribution, App Tracking Transparency, reachability, the rating prompt and the update prompt. An app supplies its keys, registers the modules it wants, and calls `A1SDK.shared`. All vendor setup, ordering and re-identification happen inside the package.
 
-Version 3.0.6. iOS 15 and later. Swift tools 5.10. Release notes in `CHANGELOG.md`.
+Version 3.0.8. iOS 15 and later. Swift tools 5.10. Release notes in `CHANGELOG.md`.
 
 ## Documentation
 

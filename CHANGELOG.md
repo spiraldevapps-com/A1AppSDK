@@ -1,5 +1,80 @@
 # Changelog
 
+## 3.0.8
+
+Vendor SDK updates, one new event, one renamed event and two new parameters on the network
+event. No source change is needed in the apps, but read "Before shipping an app" below.
+
+### Vendor SDKs
+
+| SDK | From | To | Notes |
+|---|---|---|---|
+| Firebase | 13.2.0 | 13.3.0 | Fixes only: Messaging crashes, Auth, Crashlytics, Remote Config after a device restore. |
+| Meta | 18.0.3 | 19.1.0 | 19.1.0 drops the arm64e slices that could stop apps launching on iOS 17–18 after an App Store update (facebook-ios-sdk #3997), which kept the SDK on 18.0.3. Package URL moved to `github.com/meta/facebook-ios-sdk`. Minimum iOS 15. |
+| AppMetrica | 6.7.1 | 7.1.0 | Major version. Every API the SDK calls is unchanged. Minimum iOS 15; deprecated error aliases and AppMetricaIDSync removed. |
+| Intercom | 19.12.0 | 19.14.1 | Fixes. 19.14.0 changes `loginUser` (below). |
+
+### Events
+
+- **New: `clarity_configuration_successful`.** Logged once per launch after
+  `ClaritySDK.initialize` succeeds. Not logged without a `clarityProjectID`; a failed start
+  still logs `a1sdk_clarity_init_failed`.
+- **Renamed: `a1sdk_adapty_integration_identifier_error` → `a1sdk_adapty_integration_identifier_err`.**
+  The old name was 41 characters, so Firebase and Meta dropped it; it has no history to lose.
+- **`a1sdk_network_status_changed` gains `user_state` and `network_type`.** Still off unless
+  `A1Configuration.isNetworkStatusLoggingEnabled` is `true`.
+
+  | Parameter | Values |
+  |---|---|
+  | `connected` | `yes`, `no` (unchanged) |
+  | `expensive` | `yes`, `no` (unchanged) |
+  | `user_state` | `Online`, `Offline` |
+  | `network_type` | `Offline`, `WiFi`, `Cellular`, `Ethernet/VPN`, `Unknown` |
+
+  It is now logged once at launch and on every change of network type (Wi-Fi to cellular
+  included), not only when connectivity flips. `ReachabilityAdapter.observe(_:)` still fires
+  on connectivity flips only.
+
+### New API
+
+- `A1NetworkType` (`.offline`, `.wifi`, `.cellular`, `.ethernet`, `.unknown`; `description`,
+  `isOnline`)
+- `ReachabilityAdapter.networkType`
+
+### Before shipping an app
+
+1. **Intercom login.** Since 19.14.0, `loginUser` for a different user without `logout` logs
+   the previous user out. The SDK logs in an unidentified user first and upgrades to the
+   identified user when sign-in resolves. On a fresh install, open a conversation before
+   sign-in and check it is still there after.
+2. **Meta data collection.** Meta 19 adds screen titles and AppLink URLs to events (from
+   31 Oct 2026) and sends sampled app layout data. To opt out, set `FBSDKAutoLogMetaDataEnabled`
+   and `FBSDKAutoLogProductImprovementEnabled` to `false` in Info.plist. Review the App Store
+   privacy details either way.
+3. **`AdSupport`.** Meta 19 no longer imports `AdSupport` for you. App files that use
+   `ASIdentifierManager` need their own `import AdSupport`.
+4. **Network event.** An app that still runs its own reachability helper logging
+   `event_app_network_state_change` should not also turn on `isNetworkStatusLoggingEnabled`,
+   or every change is logged twice.
+
+### Known deprecation
+
+`Messaging.token(completion:)` and `messaging(_:didReceiveRegistrationToken:)` are deprecated
+in Firebase 13.3 in favour of `register(completion:)`, which identifies the device by its
+Firebase Installation ID instead of an FCM token. Not migrated: it changes what the push
+backend stores. `MessagingAdapter.currentToken(completion:)` behaves as before.
+
+## 3.0.7
+
+Replaces deprecated vendor APIs. No behaviour change.
+
+- Intercom: `setDeviceToken(_:completion:)`. On failure the cached token is cleared so it is
+  retried, and `a1sdk_intercom_push_token_error` is reported as before.
+- Clarity: the user id is set with `ClaritySDK.setCustomUserId` after a successful
+  `initialize`, instead of the deprecated `ClarityConfig` `userId`.
+- `TrackingViewModel`: `ATTrackingManager.trackingAuthorizationStatus == .authorized` replaces
+  `isAdvertisingTrackingEnabled`.
+
 ## 3.0.6
 
 Force / optional app update (Firebase Remote Config version gate). Apps that send only

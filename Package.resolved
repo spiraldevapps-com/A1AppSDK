@@ -1,5 +1,5 @@
 {
-  "originHash" : "6d3b0e2cb9c41f48711536fe0082e8c37998a6c20c72cbcbea891c272529b1c8",
+  "originHash" : "4f5f8d720fa51d4f830219f6fde2b9da4ef465fb46227db4e7d1d600c4afd203",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/appmetrica/appmetrica-sdk-ios",
       "state" : {
-        "revision" : "b3bcce475028a17de8e43d4bf286d480514e9f10",
-        "version" : "6.7.1"
+        "revision" : "19de7b5b702a5a90bcfd1fe96194cb81a208b4f3",
+        "version" : "7.1.0"
       }
     },
     {
@@ -58,10 +58,10 @@
     {
       "identity" : "facebook-ios-sdk",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/facebook/facebook-ios-sdk.git",
+      "location" : "https://github.com/meta/facebook-ios-sdk.git",
       "state" : {
-        "revision" : "8c90832bf2302d9ecd0d23cb63b81f1fb9a36497",
-        "version" : "18.0.3"
+        "revision" : "204602c3512e1e96876f955868010e598af542eb",
+        "version" : "19.1.0"
       }
     },
     {
@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/firebase-ios-sdk.git",
       "state" : {
-        "revision" : "efad2b784dfae43404dc1fcfdf272981b235e71f",
-        "version" : "13.2.0"
+        "revision" : "5ecd830ad336a187db05d245ac33297ba863942a",
+        "version" : "13.3.0"
       }
     },
     {
@@ -132,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/intercom/intercom-ios-sp",
       "state" : {
-        "revision" : "97bd69f72a84213c1e11eaa65803c746b033aed1",
-        "version" : "19.12.0"
+        "revision" : "5b303dad18eddf60185fe169401d8b08581e8084",
+        "version" : "19.14.1"
       }
     },
     {
