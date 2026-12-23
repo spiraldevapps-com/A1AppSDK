@@ -23,6 +23,7 @@ A1SDK.shared.configure(with: A1Configuration(
     subscriptionAPIKey: "<YOUR_ADAPTY_KEY>",
     prefetchedPlacements: [A1Placement("<YOUR_PLACEMENT_ID>")],
     support: .init(apiKey: "<YOUR_INTERCOM_API_KEY>", appID: "<YOUR_INTERCOM_APP_ID>"),
+    isNetworkStatusLoggingEnabled: true,   // logs a1sdk_network_status_changed; off by default
     initialEntitlement: MyAppDefaults.isPro,
     appStoreURL: "https://apps.apple.com/app/id<YOUR_APP_STORE_ID>"
 ))
