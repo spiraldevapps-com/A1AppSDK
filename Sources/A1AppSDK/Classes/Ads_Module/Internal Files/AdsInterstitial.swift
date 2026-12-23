@@ -23,7 +23,7 @@ protocol AdsInterstitialType: AnyObject {
 /// Loading, presenting and delegate handling all live in `AdsFullScreen`.
 final class AdsInterstitial: AdsFullScreen, AdsInterstitialType {
 
-    init(adUnitId: String, request: @escaping () -> GADRequest) {
+    init(adUnitId: String, request: @escaping () -> Request) {
         super.init(
             adUnitId: adUnitId,
             request: request,
@@ -37,7 +37,7 @@ final class AdsInterstitial: AdsFullScreen, AdsInterstitialType {
             format: .interstitial,
             onDismiss: { AdsHandler.shared.interLoadTime = Date() },
             loader: { adUnitId, request, completion in
-                GADInterstitialAd.load(withAdUnitID: adUnitId, request: request) { completion($0, $1) }
+                InterstitialAd.load(with: adUnitId, request: request) { completion($0, $1) }
             }
         )
     }

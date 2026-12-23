@@ -161,8 +161,8 @@ public class AdsHandler {
     
 }
 private final class AdsRequestBuilder: AdsRequestBuilderType {
-    func build() -> GADRequest {
-        GADRequest()
+    func build() -> Request {
+        Request()
     }
 }
 extension Notification.Name {

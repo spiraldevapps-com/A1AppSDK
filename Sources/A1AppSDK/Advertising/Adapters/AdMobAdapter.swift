@@ -35,7 +35,7 @@ public final class AdMobAdapter: A1Module, AdsProvider {
     /// Resolved in `configure(context:)`, never at construction.
     ///
     /// `AdsHandler.shared` holds `Ads.shared`, whose `init` calls
-    /// `GADMobileAds.sharedInstance()`. Touching it from a stored-property initialiser
+    /// `MobileAds.shared`. Touching it from a stored-property initialiser
     /// would create Mobile Ads state the moment this adapter is *constructed* — which
     /// `A1SDK.standardModules()` does in one array literal, before any module has been
     /// configured and before consent has even been requested.

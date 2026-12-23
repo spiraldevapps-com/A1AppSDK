@@ -5,38 +5,38 @@
 //  Shared implementation behind AdsInterstitial, AdsRewarded and AdsRewardedInterstitial.
 //  Those three only differ in which Google ad type they load, which analytics keys they log
 //  and whether they hand back a reward, so the state keeping, presentation and
-//  GADFullScreenContentDelegate handling live here once instead of three times.
+//  FullScreenContentDelegate handling live here once instead of three times.
 //
 
 import Foundation
 import GoogleMobileAds
 
-/// The slice of `GADInterstitialAd` / `GADRewardedAd` / `GADRewardedInterstitialAd` that
+/// The slice of `InterstitialAd` / `RewardedAd` / `RewardedInterstitialAd` that
 /// `AdsFullScreen` drives. The SDK gives those three no common base class, only this shape.
 protocol AdsFullScreenPresentable: AnyObject {
-    var fullScreenContentDelegate: GADFullScreenContentDelegate? { get set }
-    func canPresent(fromRootViewController rootViewController: UIViewController?) throws
+    var fullScreenContentDelegate: FullScreenContentDelegate? { get set }
+    func canPresent(from rootViewController: UIViewController?) throws
     func present(from viewController: UIViewController, onReward: ((NSDecimalNumber) -> Void)?)
 }
 
-extension GADInterstitialAd: AdsFullScreenPresentable {
+extension InterstitialAd: AdsFullScreenPresentable {
     func present(from viewController: UIViewController, onReward: ((NSDecimalNumber) -> Void)?) {
-        present(fromRootViewController: viewController)
+        present(from: viewController)
     }
 }
 
-extension GADRewardedAd: AdsFullScreenPresentable {
+extension RewardedAd: AdsFullScreenPresentable {
     func present(from viewController: UIViewController, onReward: ((NSDecimalNumber) -> Void)?) {
         // Reward amount is read before presenting, as the original call sites did.
         let rewardAmount = adReward.amount
-        present(fromRootViewController: viewController) { onReward?(rewardAmount) }
+        present(from: viewController, userDidEarnRewardHandler: { onReward?(rewardAmount) })
     }
 }
 
-extension GADRewardedInterstitialAd: AdsFullScreenPresentable {
+extension RewardedInterstitialAd: AdsFullScreenPresentable {
     func present(from viewController: UIViewController, onReward: ((NSDecimalNumber) -> Void)?) {
         let rewardAmount = adReward.amount
-        present(fromRootViewController: viewController) { onReward?(rewardAmount) }
+        present(from: viewController, userDidEarnRewardHandler: { onReward?(rewardAmount) })
     }
 }
 
@@ -61,12 +61,12 @@ class AdsFullScreen: NSObject {
         var appError: AppErrorMessages?
     }
 
-    typealias Loader = (String, GADRequest, @escaping (AdsFullScreenPresentable?, Error?) -> Void) -> Void
+    typealias Loader = (String, Request, @escaping (AdsFullScreenPresentable?, Error?) -> Void) -> Void
 
     // MARK: - Properties
 
     private let adUnitId: String
-    private let request: () -> GADRequest
+    private let request: () -> Request
     private let debugName: String
     private let events: Events
     private let notLoadedError: AdsError
@@ -86,7 +86,7 @@ class AdsFullScreen: NSObject {
     // MARK: - Initialization
 
     init(adUnitId: String,
-         request: @escaping () -> GADRequest,
+         request: @escaping () -> Request,
          debugName: String,
          events: Events,
          notLoadedError: AdsError,
@@ -159,7 +159,7 @@ class AdsFullScreen: NSObject {
         }
 
         do {
-            try ad.canPresent(fromRootViewController: viewController)
+            try ad.canPresent(from: viewController)
             log(events.shown)
             ad.present(from: viewController, onReward: onReward)
         } catch {
@@ -189,24 +189,24 @@ class AdsFullScreen: NSObject {
     }
 }
 
-// MARK: - GADFullScreenContentDelegate
+// MARK: - FullScreenContentDelegate
 
-extension AdsFullScreen: GADFullScreenContentDelegate {
-    func adDidRecordImpression(_ ad: GADFullScreenPresentingAd) {
+extension AdsFullScreen: FullScreenContentDelegate {
+    func adDidRecordImpression(_ ad: FullScreenPresentingAd) {
         sdkDebugPrint("\(debugName) did record impression for ad: \(ad)")
         emit(AdsLifecycleEvent.impression)
     }
 
-    func adDidRecordClick(_ ad: GADFullScreenPresentingAd) {
+    func adDidRecordClick(_ ad: FullScreenPresentingAd) {
         emit(AdsLifecycleEvent.clicked)
     }
 
-    func adWillPresentFullScreenContent(_ ad: GADFullScreenPresentingAd) {
+    func adWillPresentFullScreenContent(_ ad: FullScreenPresentingAd) {
         isPresenting = true
         onOpen?()
     }
 
-    func adDidDismissFullScreenContent(_ ad: GADFullScreenPresentingAd) {
+    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
         // Nil out reference
         self.ad = nil
         isPresenting = false
@@ -217,7 +217,7 @@ extension AdsFullScreen: GADFullScreenContentDelegate {
         load()
     }
 
-    func ad(_ ad: GADFullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
+    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
         log(events.showFailed)
         if events.appError != nil {
             log(.event_ad_error_show_failed, error.localizedDescription)

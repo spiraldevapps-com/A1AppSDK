@@ -23,7 +23,7 @@ protocol AdsRewardedInterstitialType: AnyObject {
 /// This format deliberately logs no analytics events, hence the empty `Events`.
 final class AdsRewardedInterstitial: AdsFullScreen, AdsRewardedInterstitialType {
 
-    init(adUnitId: String, request: @escaping () -> GADRequest) {
+    init(adUnitId: String, request: @escaping () -> Request) {
         super.init(
             adUnitId: adUnitId,
             request: request,
@@ -31,7 +31,7 @@ final class AdsRewardedInterstitial: AdsFullScreen, AdsRewardedInterstitialType 
             events: Events(),
             notLoadedError: .rewardedInterstitialAdNotLoaded,
             loader: { adUnitId, request, completion in
-                GADRewardedInterstitialAd.load(withAdUnitID: adUnitId, request: request) { completion($0, $1) }
+                RewardedInterstitialAd.load(with: adUnitId, request: request) { completion($0, $1) }
             }
         )
     }

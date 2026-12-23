@@ -59,9 +59,9 @@ public class NativeAdViewController: UIViewController {
     }
 }
 
-// MARK: - GADUnifiedNativeAdDelegate
+// MARK: - NativeAdDelegate
 
-extension NativeAdViewController: GADNativeAdDelegate {
+extension NativeAdViewController: NativeAdDelegate {
 
 
 }
@@ -70,13 +70,13 @@ extension NativeAdViewController: GADNativeAdDelegate {
 
 private extension NativeAdViewController {
 
-    func showNativeAd(_ nativeAd: GADNativeAd) {
+    func showNativeAd(_ nativeAd: NativeAd) {
         // Create and place ad in view hierarchy.
         let bundle = Bundle(for: NativeAdViewController.self)
         let nibView = bundle.loadNibNamed("AdView", owner: nil, options: nil)?.first
 
-        guard let nativeAdView = nibView as? GADNativeAdView else {
-            fatalError("NativeAdViewController could not create GADNativeAdView from nib")
+        guard let nativeAdView = nibView as? NativeAdView else {
+            fatalError("NativeAdViewController could not create NativeAdView from nib")
         }
         nativeAd.delegate = self
 
@@ -92,7 +92,7 @@ private extension NativeAdViewController {
             nativeAdView.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16)
         ])
         
-        // Set the mediaContent on the GADMediaView to populate it with available
+        // Set the mediaContent on the MediaView to populate it with available
         // video/image asset.
         nativeAdView.mediaView?.mediaContent = nativeAd.mediaContent
 

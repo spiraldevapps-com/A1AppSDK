@@ -658,6 +658,8 @@ func makeBanner(in viewController: UIViewController,
 
 Builds a banner, or `nil` when banners are unavailable. Retain the returned object; add its `containerView` to your layout and call `show()`. `A1BannerAd` also has `remove()` and `updateLayout()`.
 
+`containerView` takes the ad's height, as Google's anchored adaptive size for the window width (about 50–90 pt: shorter on small iPhones, 90 on iPad), and reports it as its `intrinsicContentSize`. Do not give the banner slot a fixed height: pin `containerView` to the slot's edges and let it size the slot, or read `containerView.frame.height` after `show()`. A fixed 50 or 60 pt slot cuts the ad off on large iPhones and iPad, or leaves an empty strip on small iPhones.
+
 ```swift
 private var banner: A1BannerAd?
 

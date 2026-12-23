@@ -21,7 +21,7 @@ let package = Package(
         /// 19.1.0 has the arm64e fix.
         .package(url: "https://github.com/meta/facebook-ios-sdk.git", exact: "19.1.0"),
         .package(url: "https://github.com/appmetrica/appmetrica-sdk-ios", exact: "7.1.0"),
-        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "11.2.0"),
+        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "13.13.0"),
         .package(url: "https://github.com/BeauNouvelle/ShimmerSwift", exact: "2.2.0"),
         .package(url: "https://github.com/microsoft/clarity-apps", exact: "4.1.2"),
         .package(url: "https://github.com/intercom/intercom-ios-sp", exact: "19.14.1"),

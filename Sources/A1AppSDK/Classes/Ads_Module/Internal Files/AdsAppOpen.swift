@@ -27,9 +27,9 @@ final class AppOpenAdManager: NSObject {
     // MARK: - Properties
 
     private let adUnitId: String
-    private let request: () -> GADRequest
+    private let request: () -> Request
 
-    private var appOpenAd: GADAppOpenAd?
+    private var appOpenAd: AppOpenAd?
     private var isLoadingAd = false
     private var isShowingAd = false
     var isAppOpenSplash = false
@@ -47,7 +47,7 @@ final class AppOpenAdManager: NSObject {
 
     // MARK: - Initialization
 
-    init(adUnitId: String, request: @escaping () -> GADRequest) {
+    init(adUnitId: String, request: @escaping () -> Request) {
         self.adUnitId = adUnitId
         self.request = request
     }
@@ -86,7 +86,7 @@ final class AppOpenAdManager: NSObject {
         Ads.shared.emit(.loadStarted(.appOpen))
         isLoadingAd = true
         debugLog("Start loading app open ad.")
-        GADAppOpenAd.load(withAdUnitID: adUnitId, request: request()) { [weak self] (ad, error) in
+        AppOpenAd.load(with: adUnitId, request: request()) { [weak self] (ad, error) in
             guard let self else { return }
             self.isLoadingAd = false
             if let error = error {
@@ -113,7 +113,7 @@ final class AppOpenAdManager: NSObject {
             if self.showAdAfterLoad, let ad, let viewController = self.viewController {
                 self.isShowingAd = true
                 self.showAdAfterLoad = false
-                ad.present(fromRootViewController: viewController)
+                ad.present(from: viewController)
                 EventManager.shared.logEvent(title: AdsKey.event_ad_appopen_shown.rawValue)
                 self.viewController = nil
             }
@@ -155,27 +155,27 @@ final class AppOpenAdManager: NSObject {
         isShowingAd = true
         showAdAfterLoad = false
         EventManager.shared.logEvent(title: AdsKey.event_ad_appopen_shown.rawValue)
-        ad.present(fromRootViewController: viewController)
+        ad.present(from: viewController)
     }
 }
 
-// MARK: - GADFullScreenContentDelegate
+// MARK: - FullScreenContentDelegate
 
-extension AppOpenAdManager: GADFullScreenContentDelegate {
-    func adWillPresentFullScreenContent(_ ad: GADFullScreenPresentingAd) {
+extension AppOpenAdManager: FullScreenContentDelegate {
+    func adWillPresentFullScreenContent(_ ad: FullScreenPresentingAd) {
         debugLog("App open ad is will be presented.")
         onOpen?()
     }
 
-    func adDidRecordImpression(_ ad: GADFullScreenPresentingAd) {
+    func adDidRecordImpression(_ ad: FullScreenPresentingAd) {
         Ads.shared.emit(.impression(.appOpen))
     }
 
-    func adDidRecordClick(_ ad: GADFullScreenPresentingAd) {
+    func adDidRecordClick(_ ad: FullScreenPresentingAd) {
         Ads.shared.emit(.clicked(.appOpen))
     }
 
-    func adDidDismissFullScreenContent(_ ad: GADFullScreenPresentingAd) {
+    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
         appOpenAd = nil
         loadTime = nil
         isShowingAd = false
@@ -187,7 +187,7 @@ extension AppOpenAdManager: GADFullScreenContentDelegate {
     }
 
     func ad(
-        _ ad: GADFullScreenPresentingAd,
+        _ ad: FullScreenPresentingAd,
         didFailToPresentFullScreenContentWithError error: Error
     ) {
         // Note: `appOpenAd` is deliberately not cleared here; only reloaded if it is already nil.

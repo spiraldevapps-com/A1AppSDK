@@ -23,7 +23,7 @@ protocol AdsRewardedType: AnyObject {
 /// Loading, presenting and delegate handling all live in `AdsFullScreen`.
 final class AdsRewarded: AdsFullScreen, AdsRewardedType {
 
-    init(adUnitId: String, request: @escaping () -> GADRequest) {
+    init(adUnitId: String, request: @escaping () -> Request) {
         super.init(
             adUnitId: adUnitId,
             request: request,
@@ -34,7 +34,7 @@ final class AdsRewarded: AdsFullScreen, AdsRewardedType {
             notLoadedError: .rewardedAdNotLoaded,
             format: .rewarded,
             loader: { adUnitId, request, completion in
-                GADRewardedAd.load(withAdUnitID: adUnitId, request: request) { completion($0, $1) }
+                RewardedAd.load(with: adUnitId, request: request) { completion($0, $1) }
             }
         )
     }
