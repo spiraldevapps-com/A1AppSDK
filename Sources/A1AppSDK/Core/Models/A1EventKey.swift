@@ -90,6 +90,11 @@ public enum A1DiagnosticKey: String, CaseIterable {
     case att_prompt_result                = "a1sdk_att_prompt_result"
     case rating_prompt_requested          = "a1sdk_rating_prompt_requested"
     case network_status_changed           = "a1sdk_network_status_changed"
+    case app_icon_changed                 = "a1sdk_app_icon_changed"
+    case app_icon_reset                   = "a1sdk_app_icon_reset"
+    case app_icon_missing                 = "a1sdk_app_icon_missing"
+    case app_icon_change_failed           = "a1sdk_app_icon_change_failed"
+    case app_icon_user_selected           = "a1sdk_app_icon_user_selected"
 }
 
 // MARK: - Typed entry points

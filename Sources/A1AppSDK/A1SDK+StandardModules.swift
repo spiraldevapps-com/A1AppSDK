@@ -79,6 +79,7 @@ public extension A1SDK {
             // .remoteConfig
             builder { RemoteConfigAdapter() },
             builder { AppUpdateAdapter() },
+            builder { AppIconAdapter() },
 
             // .analytics
             builder { FirebaseAnalyticsAdapter() },

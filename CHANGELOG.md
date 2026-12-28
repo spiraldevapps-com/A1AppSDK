@@ -41,6 +41,25 @@ event. No source change is needed in the apps, but read "Before shipping an app"
   `isOnline`)
 - `ReachabilityAdapter.networkType`
 
+### App icon campaigns
+
+New module `AppIconAdapter`, registered in `standardModules()`. It reads the Remote Config key
+`app_icon_config` (`A1Configuration.appIconConfigKey`), shows a bundled alternate icon between
+`start_date` and `end_date` (`yyyy-MM-dd`, device time zone, both days included), and puts the
+default icon back on the first launch after the end date. Without the payload it does nothing.
+
+- An icon the app does not bundle leaves the default icon and logs `a1sdk_app_icon_missing`.
+- The SDK resets only an icon it set. An icon the user picks through `setIcon` is kept during
+  and after every campaign; Default during a campaign turns that campaign down.
+- `enable_app_icon_section_in_setting` only drives `isIconSectionEnabled`, for the app's
+  Settings.
+- API: `AppIconConfig`, `apply(_:)`, `isIconSectionEnabled`, `currentIcon`,
+  `availableIcons`, `setIcon(_:completion:)`, `refresh()`, `AppIconError`.
+- Events: `a1sdk_app_icon_changed`, `a1sdk_app_icon_reset`, `a1sdk_app_icon_missing`,
+  `a1sdk_app_icon_user_selected`, `a1sdk_app_icon_change_failed`.
+
+Setup and App Review notes: section 13 of the Integration Guide.
+
 ### Before shipping an app
 
 1. **Intercom login.** Since 19.14.0, `loginUser` for a different user without `logout` logs
@@ -56,6 +75,8 @@ event. No source change is needed in the apps, but read "Before shipping an app"
 4. **Network event.** An app that still runs its own reachability helper logging
    `event_app_network_state_change` should not also turn on `isNetworkStatusLoggingEnabled`,
    or every change is logged twice.
+5. **App icon.** An app that already changes its icon with `setAlternateIconName` must call
+   `AppIconAdapter.setIcon` instead, or a campaign can replace the user's choice.
 
 ### Known deprecation
 

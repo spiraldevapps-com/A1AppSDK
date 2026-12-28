@@ -18,16 +18,17 @@ All keys are placeholders. Types prefixed `My` are yours, not the SDK's.
 10. Identity
 11. Remote Config
 12. App update
-13. Rating
-14. Tracking
-15. Attribution
-16. Reachability
-17. Performance
-18. Push token
-19. Vendor accessors
-20. Moving from 1.0.x
-21. Rules
-22. Troubleshooting
+13. App icon
+14. Rating
+15. Tracking
+16. Attribution
+17. Reachability
+18. Performance
+19. Push token
+20. Vendor accessors
+21. Moving from 1.0.x
+22. Rules
+23. Troubleshooting
 
 ## 1. Install
 
@@ -143,6 +144,7 @@ One initialiser, every parameter defaulted. Listed in initialiser order.
 | `entitlementProductIDs` | `[String]` | `[]` | StoreKit ids that count as entitlement |
 | `initialEntitlement` | `Bool?` | `nil` | Pro flag to seed on first launch after adoption |
 | `versionConfigKey` | `String` | `"version_config"` | Remote Config key holding `VersionConfig` |
+| `appIconConfigKey` | `String` | `"app_icon_config"` | Remote Config key holding `AppIconConfig` |
 | `appStoreURL` | `String?` | `nil` | Opened by the update prompt when `version_config` has no `appStoreURL` |
 | `eventNameOverrides` | `[String: String]` | `[:]` | Rename SDK events, `[sdkName: yourName]` |
 | `eventParameterProvider` | `(() -> [String: Any])?` | `nil` | Parameters merged into every SDK event |
@@ -1027,7 +1029,87 @@ guard A1SDK.shared.module(AppUpdateAdapter.self)?.isPromptShowing != true else {
 
 Alert copy comes from these keys, each with an English default you override in your own `Localizable.strings`: `FORCE_TITLE`, `FORCE_MESSAGE`, `OPTIONAL_TITLE`, `OPTIONAL_MESSAGE`, `UPDATE_NOW`, `MAYBE_LATER`.
 
-## 13. Rating
+## 13. App icon
+
+Accessor `A1SDK.shared.module(AppIconAdapter.self)`.
+
+Shows a bundled alternate icon between two dates set in Remote Config, then puts the default icon back. Nothing happens without an `app_icon_config` payload.
+
+### Remote Config: `app_icon_config`
+
+```json
+{
+  "enable_icon": true,
+  "enable_app_icon_section_in_setting": true,
+  "icon_name": "app_icon_christmas",
+  "start_date": "2026-12-12",
+  "end_date": "2027-01-12"
+}
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `enable_icon` | `false` | Turns the campaign icon on or off. `false` resets an icon the SDK set. |
+| `enable_app_icon_section_in_setting` | `false` | Only shows or hides the App Icon section in your Settings, through `isIconSectionEnabled`. |
+| `icon_name` | none | An alternate icon set in your asset catalog, matched exactly (case-sensitive). |
+| `start_date`, `end_date` | none | `yyyy-MM-dd` in the device's time zone. Both days are included. |
+
+Each field decodes on its own; a bad value counts as missing. No campaign runs, and the default icon stays, when `enable_icon` is off, a date is missing or unreadable, the end date is before the start date, or the app does not bundle `icon_name` (logged as `a1sdk_app_icon_missing`).
+
+### How it behaves
+
+- The module checks the icon one second after the app becomes active, so the icon resets on the first launch after `end_date`, not at midnight. It reads the last activated `app_icon_config` each time; call `apply` after a fetch to act on new values in the same session:
+
+  ```swift
+  if let config: AppIconConfig = remote?.decode(forKey: A1SDK.shared.configuration.appIconConfigKey) {
+      A1SDK.shared.module(AppIconAdapter.self)?.apply(config)
+  }
+  ```
+
+- It changes the icon only when the wanted icon differs from the one showing, so iOS's "You have changed the icon" alert appears once at the start and once at the end, not on every launch. It waits while an update prompt is showing.
+- It resets only an icon it set itself.
+- The user's choice wins:
+  - An icon the user picks, including the campaign icon, is kept during and after every campaign.
+  - Default picked during a campaign turns that campaign down; the next campaign still applies.
+
+### Your App Icon screen
+
+Show the section when `isIconSectionEnabled` is true. When the user picks an icon, call `setIcon` instead of `setAlternateIconName`, or the SDK cannot tell the choice is the user's:
+
+```swift
+let icons = A1SDK.shared.module(AppIconAdapter.self)
+icons?.isIconSectionEnabled      // show or hide the section
+icons?.currentIcon               // nil is the default icon
+icons?.availableIcons            // bundled alternate icon names
+icons?.setIcon("app_icon_dark") { error in /* nil on success */ }
+icons?.setIcon(nil)              // Default
+```
+
+`setIcon` fails with `AppIconError.notSupported` or `AppIconError.iconNotFound(name)` before calling iOS.
+
+### App setup
+
+1. Add each icon as an App Icon set in the asset catalog (`app_icon_christmas`), with dark and tinted variants.
+2. In the target's build settings, turn on **Include All App Icon Assets**, or list the names in **Alternate App Icon Sets**. Xcode then lists them under `CFBundleAlternateIcons` in the built Info.plist, which is where the SDK looks.
+3. Ship the version that bundles the icon before the campaign starts. Remote Config can only choose among bundled icons.
+
+### App Review
+
+- iOS always shows an alert when the icon changes. Do not try to hide it.
+- Keep alternate icons close to the main icon and suitable for all ages (guideline 2.3.8). No other company's brand.
+- Mention the campaign icon, and how users switch back to Default, in the Review Notes. Apple has rejected apps that change the icon without the user starting it; an App Icon screen with Default reduces that risk.
+
+### Events
+
+| Event | Parameters |
+|---|---|
+| `a1sdk_app_icon_changed` | `icon`, `start_date`, `end_date` |
+| `a1sdk_app_icon_reset` | `icon`, `reason`: `expired`, `disabled`, `missing`, `declined`, `invalid_dates`, `no_icon_name`, `not_started`, `no_config` |
+| `a1sdk_app_icon_missing` | `icon`. Once per launch. |
+| `a1sdk_app_icon_user_selected` | `icon` (`default` for Default) |
+| `a1sdk_app_icon_change_failed` | Non-fatal: `icon`, `action` (`apply`, `reset`, `user`) |
+
+## 14. Rating
 
 Accessor `A1SDK.shared.module(RatingAdapter.self)`.
 
@@ -1087,7 +1169,7 @@ Whether every threshold is met right now, for an app that wants to decide itself
 if A1SDK.shared.module(RatingAdapter.self)?.canRequestReview == true { showOwnRatingSheet() }
 ```
 
-## 14. Tracking
+## 15. Tracking
 
 Accessor `A1SDK.shared.module(TrackingAdapter.self)`. Boot reads the status and never prompts.
 
@@ -1138,7 +1220,7 @@ trackingToken = A1SDK.shared.module(TrackingAdapter.self)?.observe { status in
 }
 ```
 
-## 15. Attribution
+## 16. Attribution
 
 Accessor `A1SDK.shared.module(AttributionAdapter.self)`. Off unless `isSearchAdsAttributionEnabled` is `true`.
 
@@ -1159,7 +1241,7 @@ A1SDK.shared.module(AttributionAdapter.self)?.whenResolved { payload in
 }
 ```
 
-## 16. Reachability
+## 17. Reachability
 
 Accessor `A1SDK.shared.module(ReachabilityAdapter.self)`. One monitor for the process.
 
@@ -1212,7 +1294,7 @@ reachabilityToken = A1SDK.shared.module(ReachabilityAdapter.self)?.observe { isC
 }
 ```
 
-## 17. Performance
+## 18. Performance
 
 Accessor `A1SDK.shared.module(PerformanceAdapter.self)`. Every handle is optional and `nil` when collection is off, so call sites never test configuration.
 
@@ -1265,7 +1347,7 @@ A1SDK.shared.module(PerformanceAdapter.self)?.beginStage("splash_to_home")
 A1SDK.shared.module(PerformanceAdapter.self)?.endStage("splash_to_home")
 ```
 
-## 18. Push token
+## 19. Push token
 
 Accessor `A1SDK.shared.module(MessagingAdapter.self)`. Only the token hand-off lives here. Asking for permission and presenting notifications stay in the app.
 
@@ -1298,7 +1380,7 @@ A1SDK.shared.module(MessagingAdapter.self)?.currentToken { token in
 }
 ```
 
-## 19. Vendor accessors
+## 20. Vendor accessors
 
 Small, specific reads on individual modules.
 
@@ -1330,7 +1412,7 @@ A1SDK.shared.module(MetaAdapter.self)?.whenInitialized { anonymousID in
 A1SDK.shared.module(FirebaseAnalyticsAdapter.self)?.logTransaction(transaction)
 ```
 
-## 20. Moving from 1.0.x
+## 21. Moving from 1.0.x
 
 1. Point the package at 3.x and add the `A1AppSDK` product to the target.
 2. Declare any package your code imports that the old SDK used to bring in for you.
@@ -1351,7 +1433,7 @@ ConsentManager.showGDPR(from:adConfig:isPro:completionHandler:)     // use showG
 ConsentAdapter.presentConsentForm(from:adConfiguration:isPro:completion:)   // use presentConsentForm(from:completion:)
 ```
 
-## 21. Rules
+## 22. Rules
 
 **Retain every observation token.** `observe`, `observeEntitlement` and `observeResolution` return an `A1ObservationToken` that cancels on release. The methods are `@discardableResult`, so nothing warns you. A dropped token means the handler fires once and never again.
 
@@ -1367,7 +1449,7 @@ ConsentAdapter.presentConsentForm(from:adConfiguration:isPro:completion:)   // u
 
 **Event names belong to the app.** The SDK dispatches raw names. Rename its own events with `eventNameOverrides` rather than editing an adapter, which would change every other app at once.
 
-## 22. Troubleshooting
+## 23. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|

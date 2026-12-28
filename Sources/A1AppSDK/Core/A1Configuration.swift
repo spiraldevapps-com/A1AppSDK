@@ -82,6 +82,8 @@ public struct A1Configuration {
     public var initialEntitlement: Bool?
     /// Remote Config key holding the `VersionConfig` payload.
     public var versionConfigKey: String
+    /// Remote Config key holding the `AppIconConfig` payload for `AppIconAdapter`.
+    public var appIconConfigKey: String
 
     // MARK: - App update
 
@@ -141,6 +143,7 @@ public struct A1Configuration {
                 entitlementProductIDs: [String] = [],
                 initialEntitlement: Bool? = nil,
                 versionConfigKey: String = "version_config",
+                appIconConfigKey: String = "app_icon_config",
                 appStoreURL: String? = nil,
                 eventNameOverrides: [String: String] = [:],
                 eventParameterProvider: (() -> [String: Any])? = nil,
@@ -163,6 +166,7 @@ public struct A1Configuration {
         self.entitlementProductIDs = entitlementProductIDs
         self.initialEntitlement = initialEntitlement
         self.versionConfigKey = versionConfigKey
+        self.appIconConfigKey = appIconConfigKey
         self.appStoreURL = appStoreURL
         self.eventNameOverrides = eventNameOverrides
         self.eventParameterProvider = eventParameterProvider

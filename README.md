@@ -62,3 +62,25 @@ if let version: VersionConfig = A1SDK.shared.module(RemoteConfigAdapter.self)?
 ```
 
 `forceEnabled` (default `true`) is the kill switch. `appStoreURL`, when present, is where "Update Now" goes; otherwise the app's `A1Configuration.appStoreURL` is used. Titles and messages take a string or a per-language map. Apps with three flat parameters call `applyFlat(minimumVersion:forceMessage:forceEnabled:)`. Details in `CHANGELOG.md` and section 12 of the Integration Guide.
+
+## App icon campaigns
+
+Remote Config key `app_icon_config` shows a bundled alternate icon between two dates, then puts the default icon back. The icon must ship in the app. Your App Icon screen calls `setIcon` so the user's choice always wins.
+
+```json
+{
+  "enable_icon": true,
+  "enable_app_icon_section_in_setting": true,
+  "icon_name": "app_icon_christmas",
+  "start_date": "2026-12-12",
+  "end_date": "2027-01-12"
+}
+```
+
+```swift
+let icons = A1SDK.shared.module(AppIconAdapter.self)
+icons?.isIconSectionEnabled     // show the App Icon section in Settings
+icons?.setIcon("app_icon_dark") // the user's pick; nil is Default
+```
+
+Setup, behaviour and App Review notes: section 13 of the Integration Guide.
