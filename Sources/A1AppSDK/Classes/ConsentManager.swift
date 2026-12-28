@@ -13,17 +13,17 @@ public class ConsentManager {
     public static let shared = ConsentManager()
     
     public var isPrivacyOptionsRequired: Bool {
-        return UMPConsentInformation.sharedInstance.privacyOptionsRequirementStatus == .required
+        return ConsentInformation.shared.privacyOptionsRequirementStatus == .required
     }
 
     /// Whether UMP allows ad requests: consent obtained, or not required in this region.
-    public var canRequestAds: Bool { UMPConsentInformation.sharedInstance.canRequestAds }
+    public var canRequestAds: Bool { ConsentInformation.shared.canRequestAds }
 
     /// Whether the consent form still has to be answered before ads may be requested.
-    public var isConsentRequired: Bool { UMPConsentInformation.sharedInstance.consentStatus == .required }
+    public var isConsentRequired: Bool { ConsentInformation.shared.consentStatus == .required }
 
     /// UMP has not answered at all this launch — no info update succeeded and nothing is cached.
-    var isConsentStatusUnknown: Bool { UMPConsentInformation.sharedInstance.consentStatus == .unknown }
+    var isConsentStatusUnknown: Bool { ConsentInformation.shared.consentStatus == .unknown }
 
     /// Runs after the consent form has been answered. The consent module hooks this to
     /// re-run its gate, which is how ads start after the form.
@@ -32,9 +32,9 @@ public class ConsentManager {
     /// Helper method to call the UMP SDK methods to request consent information and load/present a
     /// consent form if necessary.
     public func gatherConsent(completion: (() -> Void)? = nil) {
-        let parameters = UMPRequestParameters()
+        let parameters = RequestParameters()
         // Requesting an update to consent information should be called on every app launch.
-        UMPConsentInformation.sharedInstance.requestConsentInfoUpdate(with: parameters) {
+        ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) {
             requestConsentError in
             if requestConsentError == nil {
                 EventManager.shared.logEvent(title: GDPRKeys.event_app_home_gdpr_form_loaded.rawValue)
@@ -57,7 +57,7 @@ public class ConsentManager {
             if formWasAnswered { self?.onConsentFormDismissed?() }
             completionHandler()
         }
-        UMPConsentForm.load { (form, error) in
+        ConsentForm.load { (form, error) in
             if let error = error {
                 sdkDebugPrint("Failed to load form: \(error.localizedDescription)")
                 finish(false)
@@ -65,7 +65,7 @@ public class ConsentManager {
             }
             guard let form = form else { finish(false); return }
             DispatchQueue.main.async {
-                guard UMPConsentInformation.sharedInstance.consentStatus == .required else { finish(false); return }
+                guard ConsentInformation.shared.consentStatus == .required else { finish(false); return }
                 EventManager.shared.logEvent(title: GDPRKeys.event_app_home_gdpr_form_shown.rawValue)
                 // A refused present (controller not in a window) reports an error: the
                 // form was not answered, so there is nothing for the gate to re-check.

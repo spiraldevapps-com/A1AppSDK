@@ -13,6 +13,8 @@ event. No source change is needed in the apps, but read "Before shipping an app"
 | Meta | 18.0.3 | 19.1.0 | 19.1.0 drops the arm64e slices that could stop apps launching on iOS 17–18 after an App Store update (facebook-ios-sdk #3997), which kept the SDK on 18.0.3. Package URL moved to `github.com/meta/facebook-ios-sdk`. Minimum iOS 15. |
 | AppMetrica | 6.7.1 | 7.1.0 | Major version. Every API the SDK calls is unchanged. Minimum iOS 15; deprecated error aliases and AppMetricaIDSync removed. |
 | Intercom | 19.12.0 | 19.14.1 | Fixes. 19.14.0 changes `loginUser` (below). |
+| Google Mobile Ads | 11.2.0 | 13.13.0 | Swift names lost the `GAD` prefix; the SDK is updated. Banners now take the adaptive ad's height. |
+| Google UMP | 2.6.0 (unpinned) | 3.1.0 | Now pinned. Google Mobile Ads accepts 1.1.0..<4.0.0, so apps could resolve UMP 3, whose renamed types (`ConsentInformation.shared`, `RequestParameters`, `ConsentForm`) broke `ConsentManager`. Apps that call UMP directly need the same renames. |
 
 ### Events
 

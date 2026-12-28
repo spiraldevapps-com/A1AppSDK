@@ -1,5 +1,5 @@
 {
-  "originHash" : "51afb780273f7c5e25571250b1945b89d06e34027b5ad278791d7313a81ef88e",
+  "originHash" : "b768e41bd12a7b8a1862560bdb0b0a05421bb6d79367ef5d4491a7a8d0b8a266",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -204,8 +204,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git",
       "state" : {
-        "revision" : "74f2ec169551c3b924947b473716142a0b983e10",
-        "version" : "2.6.0"
+        "revision" : "13b248eaa73b7826f0efb1bcf455e251d65ecb1b",
+        "version" : "3.1.0"
       }
     },
     {
