@@ -945,6 +945,8 @@ A1SDK.shared.module(RemoteConfigAdapter.self)?.setDefaults(["show_banner": true 
 
 Accessor `A1SDK.shared.module(AppUpdateAdapter.self)`. Exclude the module if your app has no update prompts.
 
+A step-by-step guide for app teams, with what each key does in the app, is in [`App-Update.md`](App-Update.md).
+
 #### `apply(_:appStoreURL:)`
 
 ```swift
@@ -1034,6 +1036,8 @@ Alert copy comes from these keys, each with an English default you override in y
 Accessor `A1SDK.shared.module(AppIconAdapter.self)`.
 
 Shows a bundled alternate icon between two dates set in Remote Config, then puts the default icon back. Nothing happens without an `app_icon_config` payload.
+
+A step-by-step guide for app teams, with what each key does in the app, is in [`App-Icon-Campaigns.md`](App-Icon-Campaigns.md).
 
 ### Remote Config: `app_icon_config`
 
